@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Points or kroner? · SAS EuroBonus calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,400..700;9..144,1,400..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f4efe6;
+    padding: 48px 24px;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: #1a1a1a;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+  .frau { font-family: 'Fraunces', serif; font-optical-sizing: auto; letter-spacing: -0.02em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  .head {
+    margin-bottom: 48px;
+    border-bottom: 1px solid #1a1a1a;
+    padding-bottom: 24px;
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; opacity: 0.6;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 56px; margin: 0; font-weight: 500;
+    line-height: 1.05; letter-spacing: -0.02em;
+  }
+  h1 em { font-style: italic; }
+  .lede {
+    font-size: 15px; max-width: 520px;
+    margin-top: 16px; opacity: 0.75; line-height: 1.6;
+  }
+
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase; opacity: 0.6;
+    margin-bottom: 8px; display: block;
+  }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-family: 'Fraunces', serif;
+    font-size: 14px; font-style: italic;
+    padding: 6px 14px;
+    border: 1px solid #1a1a1a;
+    background: transparent; color: #1a1a1a;
+    cursor: pointer; letter-spacing: -0.01em;
+    transition: all 0.15s;
+  }
+  .chip:hover { background: rgba(26,26,26,0.05); }
+  .chip.active { background: #1a1a1a; color: #f4efe6; }
+  .chip.active:hover { background: #1a1a1a; }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 640px) {
+    .grid2 { grid-template-columns: 1fr; gap: 24px; }
+    h1 { font-size: 40px; }
+    body { padding: 32px 20px; }
+  }
+
+  .numinput {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #1a1a1a;
+    padding: 8px 0;
+    font-family: 'Fraunces', serif;
+    font-size: 32px; font-weight: 500;
+    color: #1a1a1a; outline: none;
+    letter-spacing: -0.02em;
+  }
+  .numinput:focus { border-bottom: 2px solid #1a1a1a; }
+  .numinput::-webkit-outer-spin-button,
+  .numinput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .numinput[type=number] { -moz-appearance: textfield; }
+
+  .unit {
+    font-family: 'Fraunces', serif;
+    font-size: 20px; opacity: 0.5;
+  }
+  .input-row {
+    display: flex; align-items: baseline; gap: 8px;
+  }
+
+  .slider {
+    -webkit-appearance: none;
+    width: 100%; height: 2px;
+    background: #1a1a1a; outline: none;
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px;
+    background: #1a1a1a; border-radius: 50%;
+    cursor: pointer;
+  }
+  .slider::-moz-range-thumb {
+    width: 18px; height: 18px;
+    background: #1a1a1a; border-radius: 50%;
+    cursor: pointer; border: none;
+  }
+
+  .hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; opacity: 0.5; margin-top: 8px;
+  }
+
+  .section-break {
+    padding-top: 24px;
+    border-top: 1px solid rgba(26,26,26,0.15);
+    margin-bottom: 40px;
+  }
+
+  .reset-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; margin-top: 8px;
+    background: none; border: none;
+    cursor: pointer; opacity: 0.6;
+    text-decoration: underline; padding: 0;
+    color: #1a1a1a;
+  }
+
+  .verdict-card {
+    background: #1a1a1a; color: #f4efe6;
+    padding: 40px; border-radius: 2px;
+    margin-bottom: 32px;
+  }
+  .verdict-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase; opacity: 0.5;
+    margin-bottom: 24px;
+  }
+  .verdict-big {
+    display: flex; align-items: baseline;
+    gap: 16px; margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .verdict-big .num {
+    font-family: 'Fraunces', serif;
+    font-size: 72px; font-weight: 500;
+    line-height: 1; letter-spacing: -0.03em;
+  }
+  .verdict-big .unit-lg {
+    font-family: 'Fraunces', serif;
+    font-size: 28px; opacity: 0.6;
+  }
+  .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; opacity: 0.7;
+    margin-bottom: 32px;
+  }
+
+  .scale {
+    position: relative; height: 6px;
+    background: linear-gradient(to right, #8a1f1f 0%, #9c4a1f 20%, #8a6a1f 40%, #1f5e3a 60%, #1f5e3a 100%);
+    border-radius: 3px;
+  }
+  .scale-marker {
+    position: absolute; top: -8px;
+    width: 4px; height: 22px;
+    background: #f4efe6;
+    transform: translateX(-50%);
+    transition: left 0.2s;
+  }
+  .scale-labels {
+    font-family: 'JetBrains Mono', monospace;
+    display: flex; justify-content: space-between;
+    font-size: 10px; opacity: 0.5; margin-top: 10px;
+  }
+
+  .tag {
+    font-family: 'Fraunces', serif;
+    font-size: 36px; font-weight: 600; font-style: italic;
+    background: #f4efe6;
+    display: inline-block;
+    padding: 4px 16px; margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+  .advice {
+    font-size: 18px; line-height: 1.5;
+    max-width: 560px; opacity: 0.9;
+    margin: 0;
+  }
+  .benchmark {
+    margin-top: 24px; padding-top: 20px;
+    border-top: 1px solid rgba(244,239,230,0.2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; opacity: 0.7; line-height: 1.7;
+  }
+
+  .breakdown {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0; border: 1px solid #1a1a1a;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 640px) {
+    .breakdown { grid-template-columns: 1fr; }
+    .breakdown > div { border-right: none !important; border-bottom: 1px solid #1a1a1a; }
+    .breakdown > div:last-child { border-bottom: none; }
+  }
+  .bd-cell { padding: 20px; }
+  .bd-cell.divider { border-right: 1px solid #1a1a1a; }
+  .bd-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase; opacity: 0.6;
+    margin-bottom: 8px;
+  }
+  .bd-big {
+    font-family: 'Fraunces', serif;
+    font-size: 26px; font-weight: 500;
+  }
+  .bd-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; opacity: 0.6; margin-top: 4px;
+  }
+  .bd-cell.highlight {
+    background: #1a1a1a; color: #f4efe6;
+  }
+
+  .footnote {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; opacity: 0.4;
+    line-height: 1.7; text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  .grid-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 640px) {
+    .grid-chips { grid-template-columns: 1fr; gap: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="eyebrow">EuroBonus · redemption analysis · standalone</div>
+    <h1>Points or <em>kroner</em>?</h1>
+    <p class="lede">Pick a route type and cabin, toggle the trip, enter what SAS is showing you. The math accounts for taxes, trip direction, and the points you'd earn by paying cash.</p>
+  </div>
+
+  <div style="margin-bottom: 32px;">
+    <label class="label">Route region</label>
+    <div class="chip-row" id="zones"></div>
+  </div>
+
+  <div class="grid-chips">
+    <div>
+      <label class="label">Cabin</label>
+      <div class="chip-row" id="cabins"></div>
+    </div>
+    <div>
+      <label class="label">Trip</label>
+      <div class="chip-row" id="trips"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <label class="label">Cash price</label>
+      <div class="input-row">
+        <input type="number" class="numinput" id="cashPrice" value="4800" />
+        <span class="unit">DKK</span>
+      </div>
+    </div>
+    <div>
+      <label class="label">Points required</label>
+      <div class="input-row">
+        <input type="number" class="numinput" id="points" value="30000" />
+        <span class="unit">pts</span>
+      </div>
+    </div>
+    <div>
+      <label class="label">Taxes &amp; fees on award <span id="taxAuto" style="opacity: 0.5;">· auto</span></label>
+      <div class="input-row">
+        <input type="number" class="numinput" id="taxes" value="600" />
+        <span class="unit">DKK</span>
+      </div>
+      <button class="reset-btn" id="resetTax" style="display: none;">reset to auto estimate</button>
+    </div>
+    <div>
+      <label class="label">Earn rate (pts per 100 DKK paid)</label>
+      <div class="input-row" style="padding-top: 8px;">
+        <span class="frau" style="font-size: 32px; font-weight: 500;" id="earnRateVal">4</span>
+        <span class="unit">pts / 100 DKK</span>
+      </div>
+      <input type="range" class="slider" id="earnRate" min="0" max="15" step="1" value="4" style="margin-top: 12px;" />
+      <div class="hint">typical Go: 2 · Plus: 4 · Biz: 8 · Go Light often 0</div>
+    </div>
+  </div>
+
+  <div class="section-break">
+    <label class="label">Your personal point value</label>
+    <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px;">
+      <span class="frau" style="font-size: 40px; font-weight: 500;" id="pointValueVal">8</span>
+      <span class="unit">øre / point</span>
+    </div>
+    <input type="range" class="slider" id="pointValue" min="1" max="20" step="0.5" value="8" />
+    <div class="scale-labels">
+      <span>1 · cashback floor</span>
+      <span>8 · fair</span>
+      <span>15 · biz-class hunter</span>
+      <span>20 · SAS sells here</span>
+    </div>
+  </div>
+
+  <div class="verdict-card">
+    <div class="verdict-eyebrow">The verdict</div>
+    <div class="verdict-big">
+      <div class="num" id="orePerPoint">14.3</div>
+      <div class="unit-lg">øre per point</div>
+    </div>
+    <div class="sub" id="subLine">0.1433 DKK/pt · saves 4,300 DKK vs effective cash cost</div>
+
+    <div style="margin-bottom: 32px;">
+      <div class="scale">
+        <div class="scale-marker" id="scaleMarker" style="left: 71%;"></div>
+      </div>
+      <div class="scale-labels" style="opacity: 0.5;">
+        <span>0 · poor</span>
+        <span>8 · decent</span>
+        <span>20+ · exceptional</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="tag" id="verdictTag" style="color: #1f5e3a;">Exceptional</div>
+      <p class="advice" id="adviceText">Burn the points. This is the kind of redemption you hoard points for.</p>
+      <div class="benchmark" id="benchmark"></div>
+    </div>
+  </div>
+
+  <div class="breakdown">
+    <div class="bd-cell divider">
+      <div class="bd-eyebrow">Pay cash</div>
+      <div class="bd-big" id="bdCash">4,800 DKK</div>
+      <div class="bd-sub" id="bdCashEarn">earns 192 pts</div>
+      <div class="bd-sub" id="bdCashNet">net: ~4,785 DKK</div>
+    </div>
+    <div class="bd-cell divider">
+      <div class="bd-eyebrow">Use points</div>
+      <div class="bd-big" id="bdPoints">600 DKK</div>
+      <div class="bd-sub" id="bdPointsPts">+ 30,000 pts</div>
+      <div class="bd-sub" id="bdPointsWorth">pts worth: ~2,400 DKK</div>
+    </div>
+    <div class="bd-cell" id="bdRec">
+      <div class="bd-eyebrow">Recommendation</div>
+      <div class="bd-big" style="font-style: italic; font-weight: 600;" id="bdRecText">Points</div>
+      <div class="bd-sub" id="bdRecSub">redemption beats opp. cost</div>
+    </div>
+  </div>
+
+  <p class="footnote">Estimates only — actual SAS award taxes vary by airline operated, fare class, and date. Always cross-check the real quote before booking. Round-trip doubles both fields; asymmetric awards should be priced leg-by-leg.</p>
+</div>
+
+<script>
+  const ZONES = {
+    scandinavia: { label: "Scandinavia", economy: 150, plus: 200, business: 300 },
+    europe_short: { label: "Europe (short)", economy: 300, plus: 400, business: 600 },
+    europe_uk: { label: "UK / Ireland", economy: 550, plus: 700, business: 1100 },
+    na: { label: "North America", economy: 700, plus: 900, business: 1500 },
+    asia: { label: "Asia", economy: 650, plus: 850, business: 1800 },
+    mena: { label: "Middle East / N. Africa", economy: 500, plus: 650, business: 1000 },
+    oceania: { label: "Oceania", economy: 800, plus: 1000, business: 2000 },
+  };
+  const CABINS = [
+    { key: "economy", label: "Economy" },
+    { key: "plus", label: "Plus" },
+    { key: "business", label: "Business" },
+  ];
+
+  const state = {
+    cashPrice: 4800,
+    points: 30000,
+    taxes: 600,
+    pointValue: 8,
+    zone: "europe_short",
+    cabin: "economy",
+    roundTrip: true,
+    earnRate: 4,
+    taxEdited: false,
+  };
+
+  // Build chip groups
+  function buildChips(containerId, items, getKey, getLabel, onClick, isActive) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+    items.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.className = "chip" + (isActive(item) ? " active" : "");
+      btn.textContent = getLabel(item);
+      btn.dataset.key = getKey(item);
+      btn.addEventListener("click", () => onClick(getKey(item)));
+      container.appendChild(btn);
+    });
+  }
+
+  function renderZones() {
+    const items = Object.entries(ZONES).map(([key, z]) => ({ key, label: z.label }));
+    buildChips("zones", items, (i) => i.key, (i) => i.label,
+      (k) => { state.zone = k; state.taxEdited = false; render(); },
+      (i) => i.key === state.zone);
+  }
+  function renderCabins() {
+    buildChips("cabins", CABINS, (c) => c.key, (c) => c.label,
+      (k) => { state.cabin = k; state.taxEdited = false; render(); },
+      (c) => c.key === state.cabin);
+  }
+  function renderTrips() {
+    const items = [{ key: false, label: "One-way" }, { key: true, label: "Round-trip" }];
+    buildChips("trips", items, (i) => String(i.key), (i) => i.label,
+      (k) => { state.roundTrip = (k === "true"); state.taxEdited = false; render(); },
+      (i) => i.key === state.roundTrip);
+  }
+
+  // Compute
+  function compute() {
+    if (!state.taxEdited) {
+      const perLeg = ZONES[state.zone][state.cabin];
+      state.taxes = state.roundTrip ? perLeg * 2 : perLeg;
+      document.getElementById("taxes").value = state.taxes;
+    }
+
+    const pointsEarned = Math.round((state.cashPrice * state.earnRate) / 100);
+    const earnBackDKK = (pointsEarned * state.pointValue) / 100;
+    const effectiveCash = state.cashPrice - earnBackDKK;
+    const netCashSaved = effectiveCash - state.taxes;
+    const orePerPoint = state.points > 0 ? (netCashSaved * 100) / state.points : 0;
+    const dkkPerPoint = orePerPoint / 100;
+
+    let verdict, tone, advice;
+    if (orePerPoint >= 13) { verdict = "Exceptional"; tone = "good"; advice = "Burn the points. This is the kind of redemption you hoard points for."; }
+    else if (orePerPoint >= 9) { verdict = "Strong value"; tone = "good"; advice = "Use points. You're getting well above average return."; }
+    else if (orePerPoint >= 6) { verdict = "Decent"; tone = "ok"; advice = "Reasonable. Use points if you're cash-poor; pay cash if you're stockpiling for something better."; }
+    else if (orePerPoint >= 4) { verdict = "Weak"; tone = "meh"; advice = "Pay cash. Your points deserve a better use."; }
+    else { verdict = "Poor"; tone = "bad"; advice = "Pay cash. Redeeming here wastes points."; }
+
+    const beatsBenchmark = orePerPoint >= state.pointValue;
+    const scalePct = Math.min(100, Math.max(0, (orePerPoint / 20) * 100));
+
+    return { pointsEarned, earnBackDKK, effectiveCash, netCashSaved, orePerPoint, dkkPerPoint, verdict, tone, advice, beatsBenchmark, scalePct };
+  }
+
+  const toneColors = { good: "#1f5e3a", ok: "#8a6a1f", meh: "#9c4a1f", bad: "#8a1f1f" };
+
+  function fmtDKK(n) {
+    return Math.round(n).toLocaleString("da-DK");
+  }
+
+  function render() {
+    renderZones();
+    renderCabins();
+    renderTrips();
+
+    document.getElementById("taxAuto").style.display = state.taxEdited ? "none" : "inline";
+    document.getElementById("resetTax").style.display = state.taxEdited ? "inline-block" : "none";
+    document.getElementById("earnRateVal").textContent = state.earnRate;
+    document.getElementById("pointValueVal").textContent = state.pointValue;
+
+    const c = compute();
+
+    document.getElementById("orePerPoint").textContent = c.orePerPoint.toFixed(1);
+    document.getElementById("subLine").textContent = `${c.dkkPerPoint.toFixed(4)} DKK/pt · saves ${fmtDKK(c.netCashSaved)} DKK vs effective cash cost`;
+    document.getElementById("scaleMarker").style.left = c.scalePct + "%";
+
+    const tag = document.getElementById("verdictTag");
+    tag.textContent = c.verdict;
+    tag.style.color = toneColors[c.tone];
+
+    document.getElementById("adviceText").textContent = c.advice;
+
+    const bench = document.getElementById("benchmark");
+    const line1 = c.beatsBenchmark
+      ? `✓ beats your ${state.pointValue} øre benchmark by ${(c.orePerPoint - state.pointValue).toFixed(1)} øre`
+      : `✗ falls ${(state.pointValue - c.orePerPoint).toFixed(1)} øre short of your ${state.pointValue} øre benchmark`;
+    const line2 = `paying cash earns back ${c.pointsEarned.toLocaleString("da-DK")} pts · worth ~${fmtDKK(c.earnBackDKK)} DKK at your valuation`;
+    bench.innerHTML = line1 + "<br>" + line2;
+
+    document.getElementById("bdCash").textContent = `${fmtDKK(state.cashPrice)} DKK`;
+    document.getElementById("bdCashEarn").textContent = `earns ${c.pointsEarned.toLocaleString("da-DK")} pts`;
+    document.getElementById("bdCashNet").textContent = `net: ~${fmtDKK(c.effectiveCash)} DKK`;
+
+    document.getElementById("bdPoints").textContent = `${fmtDKK(state.taxes)} DKK`;
+    document.getElementById("bdPointsPts").textContent = `+ ${state.points.toLocaleString("da-DK")} pts`;
+    document.getElementById("bdPointsWorth").textContent = `pts worth: ~${fmtDKK((state.points * state.pointValue) / 100)} DKK`;
+
+    const bdRec = document.getElementById("bdRec");
+    const bdRecText = document.getElementById("bdRecText");
+    const bdRecSub = document.getElementById("bdRecSub");
+    if (c.beatsBenchmark) {
+      bdRec.classList.add("highlight");
+      bdRecText.textContent = "Points";
+      bdRecSub.textContent = "redemption beats opp. cost";
+    } else {
+      bdRec.classList.remove("highlight");
+      bdRecText.textContent = "Cash";
+      bdRecSub.textContent = "save points for better use";
+    }
+  }
+
+  // Wire inputs
+  document.getElementById("cashPrice").addEventListener("input", (e) => { state.cashPrice = Number(e.target.value) || 0; render(); });
+  document.getElementById("points").addEventListener("input", (e) => { state.points = Number(e.target.value) || 0; render(); });
+  document.getElementById("taxes").addEventListener("input", (e) => { state.taxes = Number(e.target.value) || 0; state.taxEdited = true; render(); });
+  document.getElementById("resetTax").addEventListener("click", () => { state.taxEdited = false; render(); });
+  document.getElementById("earnRate").addEventListener("input", (e) => { state.earnRate = Number(e.target.value); render(); });
+  document.getElementById("pointValue").addEventListener("input", (e) => { state.pointValue = Number(e.target.value); render(); });
+
+  render();
+</script>
+</body>
+</html>
